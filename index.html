@@ -535,6 +535,12 @@
       color: var(--muted); margin-bottom: 30px;
     }
     .setup-footer { text-align: center; font-size: 10px; color: var(--faint); margin-top: 22px; letter-spacing: 0.5px; }
+    #screen-welcome .btn-ghost { margin-top: 2px; }
+    .acct-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .acct-text strong { color: var(--text); font-weight: 500; word-break: break-all; }
+    .acct-status { font-size: 11px; color: var(--faint); margin-top: 6px; }
+    .acct-status.ok { color: var(--lime); }
+    .acct-status.warn { color: #e8b270; }
 
     /* ── Toast ── */
     #toast {
@@ -625,16 +631,83 @@
 <body>
 <div id="app">
 
+  <!-- ═══ WILLKOMMEN (erster Start ohne Login und ohne Key) ═══ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="page" style="display:flex; flex-direction:column; justify-content:center; padding-bottom:40px;">
+      <div class="setup-logo r1">makros<span class="dot">.</span></div>
+      <div class="setup-sub r1">KI-Kalorien-Tracker</div>
+
+      <div class="card r2">
+        <h3 class="card-title" style="margin-bottom:8px">Mit Account</h3>
+        <p class="acct-text">Deine Daten liegen sicher in der Cloud und sind auf jedem Handy da. Du brauchst keinen eigenen API-Key.</p>
+        <button class="btn" id="welcome-login-btn" style="margin-top:14px">Anmelden / Account erstellen</button>
+      </div>
+
+      <button class="btn-ghost r3" id="welcome-local-btn">Ohne Account nutzen (eigener Groq-Key)</button>
+      <div class="setup-footer r4">Ohne Account bleiben alle Daten nur auf diesem Gerät.</div>
+    </div>
+  </div>
+
+  <!-- ═══ ANMELDEN (Magic Link + 6-stelliger Code) ═══ -->
+  <div class="screen" id="screen-login">
+    <div class="sub-head">
+      <button class="back-btn" id="login-back">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h2>Anmelden.</h2>
+    </div>
+    <div class="scan-body">
+      <div id="login-step-email" class="mode-pane">
+        <div class="field" style="margin-bottom:0">
+          <label>E-Mail</label>
+          <input type="email" id="login-email" placeholder="du@beispiel.de" autocomplete="email" inputmode="email" maxlength="200" />
+          <div class="field-hint">Wir schicken dir einen Login-Code per Mail. Ein Passwort brauchst du nicht. Neu hier? Dann wird dein Account dabei automatisch angelegt.</div>
+        </div>
+        <button class="btn" id="login-send-btn">Login-Code senden</button>
+      </div>
+
+      <div id="login-step-code" class="mode-pane" hidden>
+        <p class="acct-text">Mail an <strong id="login-sent-to"></strong> ist unterwegs. Schau auch im Spam-Ordner nach.</p>
+        <div class="field" style="margin-bottom:0">
+          <label>Code aus der Mail</label>
+          <input type="text" id="login-code" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+          <div class="field-hint">Oder tippe in der Mail auf „Jetzt anmelden". Wenn du die App installiert hast, ist der Code aber zuverlässiger.</div>
+        </div>
+        <button class="btn" id="login-verify-btn">Anmelden</button>
+        <div style="display:flex; justify-content:space-between;">
+          <button class="mini-link" id="login-resend-btn">CODE ERNEUT SENDEN</button>
+          <button class="mini-link" id="login-change-btn">ANDERE E-MAIL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ SETUP / EINSTELLUNGEN ═══ -->
-  <div class="screen active" id="screen-setup">
+  <div class="screen" id="screen-setup">
     <div class="page">
       <button class="back-btn" id="setup-back" style="display:none; align-self:flex-start; margin-bottom:10px;">
         <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <div class="setup-logo r1">makros<span class="dot">.</span></div>
-      <div class="setup-sub r1">KI-Kalorien-Tracker</div>
+      <div class="setup-sub r1">Einstellungen</div>
 
-      <div class="card r2">
+      <div class="card r2" id="acct-card">
+        <div class="field" style="margin-bottom:0">
+          <label>Konto</label>
+          <div id="acct-out">
+            <p class="acct-text">Mit einem Account sind deine Daten auf jedem Handy da, und du brauchst keinen eigenen API-Key.</p>
+            <button class="btn-ghost" id="acct-login-btn" style="margin-top:12px">Anmelden / Account erstellen</button>
+          </div>
+          <div id="acct-in" hidden>
+            <p class="acct-text">Angemeldet als <strong id="acct-email"></strong></p>
+            <p class="acct-status" id="acct-sync-status"></p>
+            <button class="btn-ghost" id="acct-logout-btn" style="margin-top:12px">Abmelden</button>
+          </div>
+          <div id="acct-unavailable" class="acct-text" hidden>Die Konto-Funktion ist gerade nicht verfügbar (keine Verbindung?). Die App läuft lokal weiter.</div>
+        </div>
+      </div>
+
+      <div class="card r2" id="groq-card">
         <div class="field" style="margin-bottom:0">
           <label>Groq API-Key</label>
           <input type="password" id="api-key-input" placeholder="gsk_..." autocomplete="off" spellcheck="false" />
@@ -661,7 +734,7 @@
       </div>
 
       <button class="btn r4" id="setup-btn">Los geht's</button>
-      <div class="setup-footer r4">Alle Daten bleiben lokal auf deinem Gerät.</div>
+      <div class="setup-footer r4" id="setup-footer">Alle Daten bleiben lokal auf deinem Gerät.</div>
     </div>
   </div>
 
@@ -998,6 +1071,8 @@
   <input type="file" id="file-gal" class="file-input" accept="image/*" />
 </div>
 
+<!-- supabase-js 2.117.2 (UMD), fest im Repo statt CDN — fehlt sie, läuft die App lokal weiter -->
+<script src="vendor/supabase.js"></script>
 <script>
   'use strict';
 
@@ -1076,18 +1151,65 @@
   })();
 
   // ── State ──
-  function loadState() {
-    API_KEY = localStorage.getItem('groq_key') || '';
-    GOAL = parseInt(localStorage.getItem('kcal_goal'), 10) || GOAL_DEFAULT;
-    try { days = JSON.parse(localStorage.getItem('makros_days') || '{}') || {}; }
-    catch (e) { days = {}; }
-    try { favs = JSON.parse(localStorage.getItem('makros_favs') || '[]') || []; }
-    catch (e) { favs = []; }
-    try { weights = JSON.parse(localStorage.getItem('makros_weight') || '[]') || []; }
-    catch (e) { weights = []; }
+  // Zwei getrennte Speicherorte, damit nie Daten einer Person bei einer anderen landen:
+  //  - Lokaler Modus (ohne Account): die alten Keys kcal_goal / makros_days / makros_favs / makros_weight
+  //  - Account-Modus: ACCT_KEY = { uid, email, data:{goal,days,favs,weights}, updated_at, dirty }
+  //    = Offline-Cache der Cloud-Zeile. Wird beim Abmelden vom Gerät gelöscht.
+  const ACCT_KEY = 'makros_acct_cache';
+  const LOCAL_DATA_KEYS = ['kcal_goal', 'makros_days', 'makros_favs', 'makros_weight'];
+  let mode = 'local';     // 'local' | 'cloud'
+  let acct = null;
+
+  function readAcctCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null');
+      return c && c.uid && c.data ? c : null;
+    } catch (e) { return null; }
+  }
+
+  // Daten aus Cloud oder Speicher immer erst in eine sichere Form bringen
+  function sanitizeData(d) {
+    d = d && typeof d === 'object' ? d : {};
+    const goal = parseInt(d.goal, 10);
+    return {
+      goal: isFinite(goal) && goal >= 500 && goal <= 9999 ? goal : GOAL_DEFAULT,
+      days: d.days && typeof d.days === 'object' && !Array.isArray(d.days) ? d.days : {},
+      favs: Array.isArray(d.favs) ? d.favs : [],
+      weights: Array.isArray(d.weights) ? d.weights : [],
+    };
+  }
+
+  function readLocalModeData() {
+    const parse = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k) || fallback); } catch (e) { return null; }
+    };
+    return sanitizeData({
+      goal: localStorage.getItem('kcal_goal'),
+      days: parse('makros_days', '{}'),
+      favs: parse('makros_favs', '[]'),
+      weights: parse('makros_weight', '[]'),
+    });
+  }
+
+  function clearLocalModeData() {
+    LOCAL_DATA_KEYS.forEach(k => localStorage.removeItem(k));
+  }
+
+  function currentData() { return { goal: GOAL, days, favs, weights }; }
+
+  function applyData(d) {
+    d = sanitizeData(d);
+    GOAL = d.goal; days = d.days; favs = d.favs; weights = d.weights;
     curDayKey = dateKey();
     pruneOldDays();
     stripOldPhotos();
+  }
+
+  function loadState() {
+    API_KEY = localStorage.getItem('groq_key') || '';
+    acct = readAcctCache();
+    mode = acct ? 'cloud' : 'local';
+    applyData(acct ? acct.data : readLocalModeData());
   }
 
   function pruneOldDays() {
@@ -1107,7 +1229,7 @@
       if (k === curDayKey) continue;
       (days[k].meals || []).forEach(m => { if (m.img) { delete m.img; changed = true; } });
     }
-    if (changed) persist();
+    if (changed) persist({ sync: false }); // Fotos sind nie in der Cloud → kein Upload nötig
   }
 
   function today() {
@@ -1115,7 +1237,18 @@
     return days[curDayKey];
   }
 
-  function persist() {
+  // Speichert immer sofort lokal. Im Account-Modus zusätzlich verzögerter Cloud-Sync.
+  // { sync: false } = reine Geräte-Aufräumarbeit (z.B. alte Fotos entfernen), kein Upload nötig.
+  function persist(opts = {}) {
+    const sync = opts.sync !== false;
+    if (mode === 'cloud' && acct) {
+      acct.data = currentData();
+      if (sync) acct.dirty = true;
+      saveAcctCache();
+      if (sync) Cloud.schedulePush();
+      return;
+    }
+    localStorage.setItem('kcal_goal', GOAL);
     localStorage.setItem('makros_favs', JSON.stringify(favs));
     localStorage.setItem('makros_weight', JSON.stringify(weights));
     try {
@@ -1131,6 +1264,408 @@
       }
     }
   }
+
+  function saveAcctCache() {
+    if (!acct) return;
+    try {
+      localStorage.setItem(ACCT_KEY, JSON.stringify(acct));
+    } catch (e) {
+      for (const k of Object.keys(days)) (days[k].meals || []).forEach(m => delete m.img);
+      acct.data = currentData();
+      try {
+        localStorage.setItem(ACCT_KEY, JSON.stringify(acct));
+        toast('Speicher voll — Fotos entfernt');
+      } catch (e2) {
+        toast('Fehler: Speicher voll');
+      }
+    }
+  }
+
+  // ── Konto & Cloud-Sync (Supabase) ──
+  // URL + Publishable Key sind absichtlich öffentlich; den Schutz übernimmt Row Level Security.
+  // Niemals den secret/service_role key hier eintragen.
+  const SUPABASE_URL = 'https://lfbodoaycnlritkkixav.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_xHDcno208WzCEc6-FlXKsw_4IUTJ-kg';
+  const PUSH_DELAY_MS = 1500;
+  const PUSH_RETRY_MS = 20000;
+
+  let sb = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    }
+  } catch (e) { sb = null; } // Lib fehlt/kaputt → App läuft im lokalen Modus weiter
+
+  let session = null;
+  let pushTimer = null;
+  let pushPromise = null;
+  let localVersion = 0;     // zählt lokale Änderungen, damit ein laufender Upload keine neueren als "gesichert" markiert
+  let loggingOut = false;
+  let signInRetry = false;  // Login ok, aber Daten konnten nicht geladen werden → später erneut
+  let syncState = 'idle';   // idle | pending | syncing | offline | error
+
+  // Was in die Cloud geht: alles außer Fotos
+  function cloudPayload() {
+    return JSON.parse(JSON.stringify(currentData(), (k, v) => (k === 'img' ? undefined : v)));
+  }
+
+  const Cloud = {
+    schedulePush() {
+      localVersion++;
+      setSync('pending');
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => Cloud.push(), PUSH_DELAY_MS);
+    },
+
+    async push() {
+      clearTimeout(pushTimer);
+      if (!sb || !session || !acct || !acct.dirty) return;
+      if (acct.uid !== session.user.id) return;       // nie in einen fremden Account schreiben
+      if (!navigator.onLine) { setSync('offline'); return; }
+      if (pushPromise) { await pushPromise; return Cloud.push(); }
+
+      const uid = acct.uid;
+      const version = localVersion;
+      const payload = cloudPayload();
+      setSync('syncing');
+      pushPromise = (async () => sb.from('user_data')
+        .upsert({ user_id: uid, data: payload }, { onConflict: 'user_id' })
+        .select('updated_at')
+        .single())();
+      let res;
+      try { res = await pushPromise; } catch (e) { res = { error: e }; }
+      pushPromise = null;
+
+      if (!acct || acct.uid !== uid) return;           // inzwischen abgemeldet
+      if (res.error) {
+        setSync(navigator.onLine ? 'error' : 'offline');
+        pushTimer = setTimeout(() => Cloud.push(), PUSH_RETRY_MS);
+        return;
+      }
+      acct.updated_at = res.data.updated_at;
+      if (version === localVersion) acct.dirty = false;
+      if (!acct.dirty && acct.clearLocalAfterSync) {
+        clearLocalModeData();                           // übernommene Gerätedaten liegen jetzt sicher im Account
+        delete acct.clearLocalAfterSync;
+      }
+      saveAcctCache();
+      if (acct.dirty) pushTimer = setTimeout(() => Cloud.push(), PUSH_DELAY_MS);
+      else setSync('idle');
+    },
+
+    // Neuere Cloud-Version laden — aber nur, wenn lokal nichts Ungesichertes liegt
+    async pull() {
+      if (!sb || !session || !acct || acct.uid !== session.user.id) return;
+      if (acct.dirty) return Cloud.push();
+      if (!navigator.onLine) return;
+      const uid = acct.uid;
+      let res;
+      try {
+        res = await sb.from('user_data').select('data, updated_at').eq('user_id', uid).maybeSingle();
+      } catch (e) { return; }
+      if (res.error || !acct || acct.uid !== uid) return;
+      if (acct.dirty) return Cloud.push();             // während des Ladens lokal geändert → lokal gewinnt
+      if (!res.data) {                                  // Zeile fehlt (z.B. gelöscht) → neu anlegen
+        acct.dirty = true; saveAcctCache(); localVersion++;
+        return Cloud.push();
+      }
+      const cloudNewer = !acct.updated_at || new Date(res.data.updated_at) > new Date(acct.updated_at);
+      if (cloudNewer) applyCloud(res.data.data, res.data.updated_at);
+      setSync('idle');
+    },
+  };
+
+  function applyCloud(data, updatedAt) {
+    // Fotos von heute behalten — die liegen nur auf diesem Gerät
+    const imgs = {};
+    ((days[curDayKey] || {}).meals || []).forEach(m => { if (m.img) imgs[m.name + '|' + m.time] = m.img; });
+    applyData(data);
+    ((days[curDayKey] || {}).meals || []).forEach(m => {
+      const img = imgs[m.name + '|' + m.time];
+      if (img) m.img = img;
+    });
+    acct.data = currentData();
+    acct.updated_at = updatedAt;
+    acct.dirty = false;
+    saveAcctCache();
+    refreshViews();
+  }
+
+  function refreshViews() {
+    updateGoalDisplay();
+    updateHome();
+    const cur = document.querySelector('.screen.active');
+    if (cur && cur.id === 'screen-history') renderHistory();
+    if (cur && cur.id === 'screen-weight') renderWeight();
+  }
+
+  function enterCloud() {
+    mode = 'cloud';
+    applyData(acct.data);
+    refreshViews();
+    renderAccount();
+    const cur = document.querySelector('.screen.active');
+    if (cur && (cur.id === 'screen-welcome' || cur.id === 'screen-login')) {
+      showScreen('screen-home');
+      toast('Angemeldet ✓');
+    }
+  }
+
+  let signingInUid = null;  // verhindert doppelte Verarbeitung (Supabase meldet einen Login oft zweimal)
+
+  async function handleSignedIn(s) {
+    session = s;
+    const uid = s.user.id;
+    const email = s.user.email || '';
+
+    // Gleicher Account wie im Gerätecache (App-Start, Rückkehr nach Offline)
+    if (acct && acct.uid === uid) {
+      if (mode !== 'cloud') enterCloud();
+      Cloud.pull();
+      return;
+    }
+    if (signingInUid === uid) return;
+    signingInUid = uid;
+    try { await finishSignIn(uid, email); } finally { signingInUid = null; }
+  }
+
+  async function finishSignIn(uid, email) {
+
+    // Reste eines anderen Accounts nie anzeigen
+    if (acct && acct.uid !== uid) { localStorage.removeItem(ACCT_KEY); acct = null; }
+
+    let res;
+    try {
+      res = await sb.from('user_data').select('data, updated_at').eq('user_id', uid).maybeSingle();
+    } catch (e) { res = { error: e }; }
+    if (res.error) {
+      signInRetry = true;
+      toast('Daten konnten nicht geladen werden — bitte Internet prüfen');
+      return;
+    }
+    signInRetry = false;
+
+    if (res.data) {
+      // Account existiert schon → Cloud gewinnt
+      acct = { uid, email, data: sanitizeData(res.data.data), updated_at: res.data.updated_at, dirty: false };
+      saveAcctCache();
+      enterCloud();
+      return;
+    }
+
+    // Brandneuer Account: einmalig lokale Gerätedaten übernehmen?
+    const local = readLocalModeData();
+    const n = Object.keys(local.days).filter(k => ((local.days[k] || {}).meals || []).length > 0).length;
+    const hasLocal = n > 0 || local.favs.length > 0 || local.weights.length > 0;
+    let data = sanitizeData({});
+    let migrate = false;
+    if (hasLocal) {
+      const what = n > 0 ? n + (n === 1 ? ' Tag' : ' Tage') : 'Favoriten/Gewicht';
+      migrate = confirm('Auf diesem Gerät sind lokale Daten (' + what + '). In deinen Account übernehmen?\n\n' +
+        'Bestätige nur, wenn das deine eigenen Daten sind.');
+      if (migrate) data = local;
+    }
+    acct = { uid, email, data, updated_at: null, dirty: true };
+    if (migrate) acct.clearLocalAfterSync = true;   // erst nach erfolgreichem Upload vom Gerät löschen
+    saveAcctCache();
+    enterCloud();
+    localVersion++;
+    Cloud.push();
+  }
+
+  // Sitzung ist weg (abgelaufen/widerrufen), ohne dass jemand "Abmelden" gedrückt hat.
+  // Der Account-Cache bleibt verschlossen liegen, bis sich dieselbe Person wieder anmeldet.
+  function handleSessionLost() {
+    session = null;
+    if (mode !== 'cloud') return;
+    mode = 'local';
+    applyData(readLocalModeData());
+    refreshViews();
+    renderAccount();
+    toast('Bitte melde dich erneut an');
+    if (!API_KEY) showScreen('screen-welcome');
+  }
+
+  function onAuthEvent(event, s) {
+    if (event === 'INITIAL_SESSION') {
+      if (s && (!session || session.user.id !== s.user.id)) handleSignedIn(s);
+      else if (s) session = s;
+      else if (mode === 'cloud' && navigator.onLine) handleSessionLost();
+    } else if (event === 'SIGNED_IN' && s) {
+      if (!session || session.user.id !== s.user.id) handleSignedIn(s);
+      else session = s;
+    } else if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && s) {
+      session = s;
+    } else if (event === 'SIGNED_OUT') {
+      if (!loggingOut) handleSessionLost();
+    }
+    renderAccount();
+  }
+
+  function initAuth() {
+    if (!sb) return;
+    // Keine Supabase-Aufrufe direkt im Callback (Deadlock-Gefahr laut Doku) → auf den nächsten Tick verschieben
+    sb.auth.onAuthStateChange((event, s) => setTimeout(() => onAuthEvent(event, s), 0));
+  }
+
+  function recheckAuth() {
+    if (!sb) return;
+    if (session) { Cloud.pull(); return; }
+    if (mode === 'cloud' || signInRetry) {
+      sb.auth.getSession().then(({ data }) => {
+        if (data && data.session) handleSignedIn(data.session);
+        else if (mode === 'cloud') handleSessionLost();
+      }).catch(() => {});
+    }
+  }
+
+  window.addEventListener('online', () => {
+    if (session && acct && acct.dirty) Cloud.push(); else recheckAuth();
+  });
+  window.addEventListener('offline', () => { if (mode === 'cloud') setSync('offline'); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (session && acct && acct.dirty) Cloud.push(); }  // Flush beim Verlassen
+    else recheckAuth();                                                      // Rückkehr: neuere Cloud-Version?
+  });
+
+  async function logout() {
+    if (!confirm('Abmelden?\n\nDeine Daten bleiben sicher in der Cloud und werden von diesem Gerät gelöscht.')) return;
+    if (acct && acct.dirty) {
+      await Cloud.push();
+      if (acct && acct.dirty && !confirm('Einige Änderungen sind noch nicht hochgeladen (keine Verbindung?). ' +
+          'Wenn du dich jetzt abmeldest, gehen sie verloren.\n\nTrotzdem abmelden?')) return;
+    }
+    loggingOut = true;
+    clearTimeout(pushTimer);
+    try { if (sb) await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* lokal trotzdem abmelden */ }
+    loggingOut = false;
+    localStorage.removeItem(ACCT_KEY);
+    acct = null; session = null; mode = 'local';
+    applyData(readLocalModeData());
+    refreshViews();
+    renderAccount();
+    toast('Abgemeldet');
+    showScreen(API_KEY ? 'screen-home' : 'screen-welcome');
+  }
+
+  function setSync(s) { syncState = s; renderSync(); }
+
+  function renderSync() {
+    const el = $('acct-sync-status');
+    if (!el) return;
+    const map = {
+      idle:    ['Synchronisiert ✓', 'ok'],
+      pending: ['Änderungen werden gleich gespeichert…', ''],
+      syncing: ['Wird synchronisiert…', ''],
+      offline: ['Offline — wird automatisch nachgeholt', 'warn'],
+      error:   ['Sync fehlgeschlagen — neuer Versuch folgt', 'warn'],
+    };
+    let s = syncState;
+    if (s === 'idle' && acct && acct.dirty) s = 'pending';
+    const [text, cls] = map[s] || map.idle;
+    el.textContent = text;
+    el.className = 'acct-status ' + cls;
+  }
+
+  function renderAccount() {
+    const loggedIn = mode === 'cloud' && !!acct;
+    $('acct-unavailable').hidden = !!sb || loggedIn;
+    $('acct-out').hidden = !sb || loggedIn;
+    $('acct-in').hidden = !loggedIn;
+    if (loggedIn) $('acct-email').textContent = acct.email || (session && session.user.email) || '';
+    $('groq-card').style.display = loggedIn ? 'none' : '';
+    $('setup-footer').textContent = loggedIn
+      ? 'Deine Daten werden mit deinem Account synchronisiert.'
+      : 'Ohne Account bleiben alle Daten nur auf diesem Gerät.';
+    $('setup-btn').textContent = (loggedIn || API_KEY) ? 'Speichern' : "Los geht's";
+    renderSync();
+  }
+
+  // ── Anmelden (Magic Link + 6-stelliger Code) ──
+  let loginEmail = '';
+  let loginReturn = 'screen-welcome';
+  let resendAllowedAt = 0;
+
+  function authErrorText(e) {
+    const m = String((e && e.message) || '').toLowerCase();
+    if ((e && e.status === 429) || m.includes('rate limit') || m.includes('security purposes')) {
+      return 'Zu viele Login-Mails in kurzer Zeit. Bitte warte ein paar Minuten und versuch es dann noch einmal.';
+    }
+    if (m.includes('expired') || m.includes('invalid') || m.includes('token')) {
+      return 'Der Code ist falsch oder abgelaufen. Lass dir einen neuen schicken.';
+    }
+    if (m.includes('fetch') || m.includes('network')) return 'Keine Verbindung. Bitte prüfe dein Internet.';
+    return 'Anmeldung fehlgeschlagen: ' + ((e && e.message) || 'Unbekannter Fehler');
+  }
+
+  function openLogin(from) {
+    if (!sb) { alert('Die Konto-Funktion ist gerade nicht verfügbar. Bitte prüfe deine Internetverbindung.'); return; }
+    loginReturn = from;
+    $('login-step-email').hidden = false;
+    $('login-step-code').hidden = true;
+    $('login-code').value = '';
+    showScreen('screen-login');
+  }
+
+  async function sendLoginCode() {
+    const email = $('login-email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
+    if (!navigator.onLine) { alert('Keine Internetverbindung.'); return; }
+    const btn = $('login-send-btn');
+    btn.disabled = true; btn.textContent = 'Wird gesendet…';
+    let error = null;
+    try {
+      ({ error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname }
+      }));
+    } catch (e) { error = e; }
+    btn.disabled = false; btn.textContent = 'Login-Code senden';
+    if (error) { alert(authErrorText(error)); return; }
+    loginEmail = email;
+    resendAllowedAt = Date.now() + 60000;
+    $('login-sent-to').textContent = email;
+    $('login-step-email').hidden = true;
+    $('login-step-code').hidden = false;
+    $('login-code').focus();
+  }
+
+  async function verifyLoginCode() {
+    const token = $('login-code').value.replace(/\D/g, '');
+    if (token.length < 6) { alert('Bitte den Code aus der Mail eingeben.'); return; }
+    const btn = $('login-verify-btn');
+    btn.disabled = true; btn.textContent = 'Prüfe…';
+    let data = null, error = null;
+    try {
+      ({ data, error } = await sb.auth.verifyOtp({ email: loginEmail, token, type: 'email' }));
+      if (error) {
+        // Fallback: Bestätigungs-Mail eines brandneuen Accounts
+        const r2 = await sb.auth.verifyOtp({ email: loginEmail, token, type: 'signup' });
+        if (!r2.error) { data = r2.data; error = null; }
+      }
+    } catch (e) { error = e; }
+    btn.disabled = false; btn.textContent = 'Anmelden';
+    if (error) { alert(authErrorText(error)); return; }
+    if (data && data.session && (!session || session.user.id !== data.session.user.id)) handleSignedIn(data.session);
+  }
+
+  $('welcome-login-btn').onclick = () => openLogin('screen-welcome');
+  $('acct-login-btn').onclick = () => openLogin('screen-setup');
+  $('acct-logout-btn').onclick = logout;
+  $('login-back').onclick = () => showScreen(loginReturn);
+  $('login-send-btn').onclick = sendLoginCode;
+  $('login-verify-btn').onclick = verifyLoginCode;
+  $('login-change-btn').onclick = () => { $('login-step-email').hidden = false; $('login-step-code').hidden = true; };
+  $('login-resend-btn').onclick = () => {
+    const wait = Math.ceil((resendAllowedAt - Date.now()) / 1000);
+    if (wait > 0) { toast('Bitte noch ' + wait + ' Sekunden warten'); return; }
+    $('login-email').value = loginEmail;
+    sendLoginCode();
+  };
+  $('login-email').addEventListener('keydown', e => { if (e.key === 'Enter') sendLoginCode(); });
+  $('login-code').addEventListener('keydown', e => { if (e.key === 'Enter') verifyLoginCode(); });
 
   // ── Tageswechsel (App kann über Mitternacht offen bleiben) ──
   function checkRollover() {
@@ -1181,26 +1716,35 @@
     b.onclick = () => showScreen(b.dataset.screen);
   });
 
-  if (API_KEY) {
+  // Startbildschirm: Home, wenn ein Account (Cache) ODER ein lokaler Groq-Key da ist — sonst Willkommen
+  if (mode === 'cloud' || API_KEY) {
     updateGoalDisplay();
     updateHome();
     showScreen('screen-home');
+  } else {
+    showScreen('screen-welcome');
   }
+  renderAccount();
+  initAuth();
 
   // ── Setup / Einstellungen ──
   $('setup-btn').onclick = () => {
-    const key = $('api-key-input').value.trim();
     let goal = parseInt($('goal-input').value, 10);
     if (!isFinite(goal) || goal < 500 || goal > 9999) goal = GOAL_DEFAULT;
-    if (!key) { alert('Bitte einen Groq API-Key eingeben.'); return; }
-    API_KEY = key; GOAL = goal;
-    localStorage.setItem('groq_key', key);
-    localStorage.setItem('kcal_goal', goal);
+    if (mode !== 'cloud') {
+      const key = $('api-key-input').value.trim();
+      if (!key) { alert('Bitte einen Groq API-Key eingeben — oder melde dich oben mit einem Account an.'); return; }
+      API_KEY = key;
+      localStorage.setItem('groq_key', key);   // der Groq-Key bleibt immer nur auf diesem Gerät
+    }
+    GOAL = goal;
+    persist();
     updateGoalDisplay();
     updateHome();
+    renderAccount();
     showScreen('screen-home');
   };
-  $('setup-back').onclick = () => showScreen('screen-home');
+  $('setup-back').onclick = () => showScreen(mode === 'cloud' || API_KEY ? 'screen-home' : 'screen-welcome');
 
   function updateGoalDisplay() {
     $('goal-max').textContent = GOAL;
@@ -1219,14 +1763,17 @@
   $('cam-back').onclick = () => showScreen('screen-home');
   $('result-back').onclick = () => showScreen('screen-cam');
   $('manual-back').onclick = () => showScreen('screen-home');
-  $('settings-btn').onclick = () => {
+  function openSettings() {
     $('api-key-input').value = API_KEY;
     $('goal-input').value = GOAL;
-    $('setup-back').style.display = API_KEY ? 'block' : 'none';
-    const hasData = Object.keys(days).some(k => (days[k].meals || []).length > 0);
+    $('setup-back').style.display = 'block';
+    const hasData = Object.keys(days).some(k => (days[k].meals || []).length > 0) || weights.length > 0;
     $('export-card').style.display = hasData ? 'block' : 'none';
+    renderAccount();
     showScreen('screen-setup');
-  };
+  }
+  $('settings-btn').onclick = openSettings;
+  $('welcome-local-btn').onclick = openSettings;
   $('manual-add-btn').onclick = () => openManual();
   $('export-csv-btn').onclick = exportCsv;
 
@@ -1329,7 +1876,35 @@
   }
 
   // ── Gemeinsamer Groq-Aufruf ──
+  // Eingeloggt: über die eigene Serverfunktion /api/analyze (geteilter Key liegt nur auf dem Server).
+  // Ohne Account: wie bisher direkt an Groq mit dem eigenen Key dieses Geräts.
+  function aiReady() { return (mode === 'cloud' && !!sb) || !!API_KEY; }
+
+  const parseAiJson = text => JSON.parse(String(text || '').replace(/```json|```/g, '').trim());
+
   async function callGroq(messages) {
+    if (mode === 'cloud') {
+      if (!sb) throw new Error('Keine Verbindung zum Konto. Bitte prüfe dein Internet.');
+      let token = null;
+      try {
+        const { data } = await sb.auth.getSession();   // erneuert das Token bei Bedarf automatisch
+        token = data && data.session && data.session.access_token;
+      } catch (e) { /* unten behandelt */ }
+      if (!token) throw new Error('Bitte melde dich erneut an.');
+      let r;
+      try {
+        r = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ messages })
+        });
+      } catch (e) { throw new Error('Keine Verbindung. Bitte prüfe dein Internet.'); }
+      let body = null;
+      try { body = await r.json(); } catch (e) { /* kein JSON */ }
+      if (!r.ok) throw new Error((body && body.error) || ('Fehler ' + r.status));
+      return parseAiJson(body && body.content);
+    }
+
     const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
@@ -1391,7 +1966,7 @@
   // ── Foto-Analyse ──
   $('analyze-btn').onclick = async () => {
     if (!curImg) return;
-    if (!API_KEY) { alert('Bitte zuerst in den Einstellungen einen API-Key eintragen.'); return; }
+    if (!aiReady()) { alert('Bitte melde dich in den Einstellungen an oder trage dort einen Groq-Key ein.'); return; }
     $('analyzing').classList.add('show');
     const base64 = curImg.split(',')[1];
     const prompt = `Analysiere das Essen auf diesem Foto. Schätze auch die Portionsgröße in Gramm (Feld "grams"). ` +
@@ -1419,7 +1994,7 @@
   $('text-analyze-btn').onclick = async () => {
     const desc = $('text-input').value.trim();
     if (!desc) { alert('Bitte beschreibe kurz dein Essen.'); return; }
-    if (!API_KEY) { alert('Bitte zuerst in den Einstellungen einen API-Key eintragen.'); return; }
+    if (!aiReady()) { alert('Bitte melde dich in den Einstellungen an oder trage dort einen Groq-Key ein.'); return; }
     $('analyzing').classList.add('show');
     const prompt = `Der Nutzer beschreibt sein Essen: "${desc}". ` +
       `Schätze Nährwerte und die Gesamt-Portionsgröße in Gramm (Feld "grams"). ` +
@@ -1570,16 +2145,22 @@
 
   // ── CSV-Export ──
   function exportCsv() {
-    const rows = [['Datum', 'Zeit', 'Mahlzeit', 'Menge_g', 'kcal', 'Protein_g', 'Carbs_g', 'Fett_g']];
+    // Eine Tabelle für alles: Spalte "Typ" unterscheidet Mahlzeiten und Gewichtseinträge.
+    // Zusätzlich steht das Kalorienziel in jeder Zeile — so hat eine KI den vollen Kontext.
+    const rows = [['Typ', 'Datum', 'Zeit', 'Name', 'Menge_g', 'kcal', 'Protein_g', 'Carbs_g', 'Fett_g', 'Gewicht_kg', 'Kalorienziel']];
     Object.keys(days).sort().forEach(k => {
       (days[k].meals || []).forEach(m => {
         rows.push([
-          k, m.time || '', m.name || '',
+          'Mahlzeit', k, m.time || '', m.name || '',
           m.grams ? Math.round(m.grams) : '',
           Math.round(num(m.calories)), Math.round(num(m.protein_g)),
-          Math.round(num(m.carbs_g)), Math.round(num(m.fat_g))
+          Math.round(num(m.carbs_g)), Math.round(num(m.fat_g)),
+          '', GOAL
         ]);
       });
+    });
+    weights.slice().sort((a, b) => (a.d < b.d ? -1 : 1)).forEach(w => {
+      rows.push(['Gewicht', w.d, '', '', '', '', '', '', '', kgFmt(w.kg), GOAL]);
     });
     if (rows.length === 1) { toast('Noch keine Daten zum Exportieren'); return; }
     const csv = rows.map(r => r.map(cell => {
